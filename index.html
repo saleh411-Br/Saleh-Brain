@@ -35,14 +35,11 @@
   body { user-select: none; -webkit-user-select: none; }
   button, input, select, textarea { font: inherit; color: inherit; }
   button { cursor: pointer; }
-  input, textarea, select {
-    user-select: text; -webkit-user-select: text;
-  }
+  input, textarea, select { user-select: text; -webkit-user-select: text; }
 
   .screen { display: none; min-height: 100vh; min-height: 100dvh; flex-direction: column; }
   .screen.active { display: flex; }
 
-  /* ============ SETUP & LOCK SCREENS ============ */
   .auth-wrap {
     flex: 1; display: flex; flex-direction: column;
     justify-content: center; padding: 32px 24px;
@@ -59,7 +56,9 @@
     width: 100%; padding: 12px 14px;
     background: var(--panel); border: 1px solid var(--border);
     border-radius: 10px; font-size: 15px;
+    font-family: inherit;
   }
+  .field textarea { resize: vertical; min-height: 80px; }
   .field input:focus, .field textarea:focus, .field select:focus {
     outline: none; border-color: var(--accent);
   }
@@ -72,6 +71,7 @@
     width: 100%; transition: transform 0.05s;
   }
   .btn:active { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.6; }
   .btn.primary { background: var(--accent); color: #000; border-color: var(--accent); }
   .btn.danger { background: transparent; color: var(--danger); border-color: var(--danger); }
   .btn.ghost { background: transparent; }
@@ -86,22 +86,13 @@
   .test-result.ok { display: block; background: rgba(74, 222, 128, 0.15); color: var(--success); }
   .test-result.err { display: block; background: rgba(248, 113, 113, 0.15); color: var(--danger); }
 
-  .pin-display {
-    display: flex; gap: 12px; justify-content: center;
-    margin: 32px 0;
-  }
-  .pin-dot {
-    width: 16px; height: 16px; border-radius: 50%;
-    border: 2px solid var(--border); transition: all 0.1s;
-  }
+  .pin-display { display: flex; gap: 12px; justify-content: center; margin: 32px 0; }
+  .pin-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--border); transition: all 0.1s; }
   .pin-dot.filled { background: var(--accent); border-color: var(--accent); }
   .pin-dot.error { border-color: var(--danger); animation: shake 0.3s; }
   @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
 
-  .keypad {
-    display: grid; grid-template-columns: repeat(3, 1fr);
-    gap: 12px; max-width: 320px; margin: 0 auto;
-  }
+  .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 320px; margin: 0 auto; }
   .keypad button {
     aspect-ratio: 1; background: var(--panel);
     border: 1px solid var(--border); border-radius: 50%;
@@ -110,7 +101,6 @@
   .keypad button:active { background: var(--elev); }
   .keypad button.action { background: transparent; border: none; font-size: 14px; color: var(--muted); }
 
-  /* ============ APP HEADER & TABS ============ */
   #app header {
     display: flex; align-items: center; gap: 8px;
     padding: 14px 16px;
@@ -127,25 +117,22 @@
   }
   #app header button:active { background: var(--panel); }
 
-  main {
-    flex: 1; overflow-y: auto;
-    padding: 16px 16px 100px;
-  }
+  main { flex: 1; overflow-y: auto; padding: 16px 16px 100px; }
 
   #tabs {
     position: sticky; bottom: 0;
-    display: grid; grid-template-columns: repeat(4, 1fr);
+    display: grid; grid-template-columns: repeat(5, 1fr);
     background: var(--panel); border-top: 1px solid var(--border);
     padding-bottom: env(safe-area-inset-bottom);
   }
   #tabs button {
-    padding: 10px 4px;
+    padding: 10px 2px;
     background: transparent; border: none;
     color: var(--muted);
     display: flex; flex-direction: column; align-items: center; gap: 4px;
-    font-size: 11px;
+    font-size: 10px;
   }
-  #tabs button .icon { font-size: 20px; }
+  #tabs button .icon { font-size: 18px; }
   #tabs button.active { color: var(--accent); }
 
   #fab {
@@ -159,18 +146,13 @@
   }
   #fab:active { transform: scale(0.95); }
 
-  /* ============ VIEWS / CONTENT ============ */
   .view-title { font-size: 24px; font-weight: 600; margin: 0 0 4px; }
   .view-subtitle { color: var(--muted); font-size: 13px; margin: 0 0 20px; }
 
-  .stats {
-    display: flex; gap: 8px; flex-wrap: wrap;
-    margin-bottom: 20px;
-  }
+  .stats { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
   .stat {
     background: var(--panel); padding: 10px 14px;
-    border-radius: 10px; font-size: 13px;
-    color: var(--muted);
+    border-radius: 10px; font-size: 13px; color: var(--muted);
   }
   .stat .num { color: var(--text); font-weight: 600; font-size: 16px; }
 
@@ -178,8 +160,7 @@
   .category-header {
     display: flex; align-items: center; gap: 8px;
     font-size: 14px; font-weight: 500;
-    margin-bottom: 10px;
-    padding-bottom: 8px;
+    margin-bottom: 10px; padding-bottom: 8px;
     border-bottom: 1px solid var(--border);
   }
   .category-header .emoji { font-size: 18px; }
@@ -213,8 +194,12 @@
   }
   .item .title.done { color: var(--muted); text-decoration: line-through; }
   .item .meta {
-    display: flex; gap: 8px; align-items: center;
+    display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
     font-size: 11px; color: var(--muted); margin-top: 4px;
+  }
+  .item .preview {
+    font-size: 12px; color: var(--muted); margin-top: 3px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .item .due { color: var(--warning); }
   .item .due.overdue { color: var(--danger); }
@@ -226,14 +211,10 @@
   .item .badge.severity-high { background: rgba(251, 191, 36, 0.2); color: var(--warning); }
   .item .badge.severity-critical { background: rgba(248, 113, 113, 0.2); color: var(--danger); }
   .item .badge.auto { background: rgba(74, 222, 128, 0.15); color: var(--success); }
+  .item .badge.meeting { background: rgba(110, 168, 255, 0.2); color: var(--accent); }
 
-  .project-card {
-    background: var(--panel); padding: 14px;
-    border-radius: 10px; margin-bottom: 10px;
-  }
-  .project-card .row {
-    display: flex; align-items: center; gap: 10px;
-  }
+  .project-card { background: var(--panel); padding: 14px; border-radius: 10px; margin-bottom: 10px; }
+  .project-card .row { display: flex; align-items: center; gap: 10px; }
   .project-card .name { font-weight: 500; flex: 1; }
   .project-card .cat-pill {
     font-size: 11px; padding: 3px 8px; border-radius: 999px;
@@ -245,15 +226,11 @@
     font-size: 12px; color: var(--muted);
   }
 
-  .empty-state {
-    text-align: center; padding: 48px 24px;
-    color: var(--muted);
-  }
+  .empty-state { text-align: center; padding: 48px 24px; color: var(--muted); }
   .empty-state .big { font-size: 48px; margin-bottom: 12px; opacity: 0.5; }
   .empty-state h3 { margin: 0 0 6px; color: var(--text); }
   .empty-state p { margin: 0 0 20px; font-size: 14px; }
 
-  /* ============ SHEET (modal from bottom) ============ */
   #sheet-overlay {
     position: fixed; inset: 0;
     background: rgba(0,0,0,0.5);
@@ -271,13 +248,9 @@
     padding-bottom: max(24px, env(safe-area-inset-bottom));
   }
   #sheet.show { transform: translateY(0); }
-  #sheet .grabber {
-    width: 36px; height: 4px; background: var(--border);
-    border-radius: 2px; margin: 10px auto 14px;
-  }
+  #sheet .grabber { width: 36px; height: 4px; background: var(--border); border-radius: 2px; margin: 10px auto 14px; }
   #sheet h2 { margin: 0 0 16px; font-size: 18px; }
 
-  /* ============ TOAST ============ */
   #toast {
     position: fixed; top: 16px; left: 50%;
     transform: translateX(-50%) translateY(-200%);
@@ -292,7 +265,6 @@
   #toast.error { border-color: var(--danger); color: var(--danger); }
   #toast.success { border-color: var(--success); color: var(--success); }
 
-  /* ============ LOADING ============ */
   .spinner {
     display: inline-block; width: 16px; height: 16px;
     border: 2px solid var(--border); border-top-color: var(--accent);
@@ -300,10 +272,7 @@
     vertical-align: middle;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
-  .loading-full {
-    display: flex; align-items: center; justify-content: center;
-    padding: 48px; color: var(--muted);
-  }
+  .loading-full { display: flex; align-items: center; justify-content: center; padding: 48px; color: var(--muted); }
 
   .menu-list { display: flex; flex-direction: column; gap: 4px; }
   .menu-list button {
@@ -314,92 +283,82 @@
   }
   .menu-list button:active { background: var(--elev); }
   .menu-list button .icon { font-size: 20px; }
+
+  .note-body-display {
+    background: var(--panel); padding: 14px; border-radius: 10px;
+    white-space: pre-wrap; font-size: 14px; line-height: 1.6;
+    max-height: 50vh; overflow-y: auto;
+    word-break: break-word;
+  }
+
+  .checkbox-label {
+    display: flex; align-items: center; gap: 10px;
+    text-transform: none; letter-spacing: 0;
+    font-size: 14px; color: var(--text); margin-bottom: 6px;
+  }
+  .checkbox-label input { width: auto; margin: 0; }
 </style>
 </head>
 <body>
 
-<!-- ============ SETUP SCREEN ============ -->
 <div id="setup" class="screen">
   <div class="auth-wrap">
     <h1>Saleh's Brain</h1>
     <p class="sub">First-time setup. Configure your backend and PIN.</p>
-
     <div class="field">
       <label>API URL</label>
       <input id="setup-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" autocapitalize="off">
       <div class="help">Web App URL from your Apps Script deployment.</div>
     </div>
-
     <div class="field">
       <label>API Key</label>
       <input id="setup-key" type="password" placeholder="paste your API_KEY" autocomplete="off">
       <div class="help">From Script Properties.</div>
     </div>
-
     <button class="btn ghost" onclick="testConnection()">Test connection</button>
     <div id="setup-test" class="test-result"></div>
-
     <div style="height: 24px;"></div>
-
     <div class="field">
       <label>Set PIN (4–6 digits)</label>
       <input id="setup-pin" type="password" inputmode="numeric" maxlength="6" pattern="[0-9]*">
     </div>
-
     <div class="field">
       <label>Confirm PIN</label>
       <input id="setup-pin2" type="password" inputmode="numeric" maxlength="6" pattern="[0-9]*">
     </div>
-
     <button class="btn primary" onclick="completeSetup()">Save & continue</button>
   </div>
 </div>
 
-<!-- ============ LOCK SCREEN ============ -->
 <div id="lock" class="screen">
   <div class="auth-wrap">
     <h1 style="text-align: center;">Saleh's Brain</h1>
     <p class="sub" style="text-align: center;">Enter your PIN</p>
-
     <div id="lock-dots" class="pin-display"></div>
-
     <div class="keypad" id="keypad"></div>
-
     <div style="margin-top: 32px; text-align: center;">
       <button class="btn ghost" style="width: auto; padding: 8px 16px; font-size: 13px; color: var(--muted);" onclick="forgotPin()">Forgot PIN?</button>
     </div>
   </div>
 </div>
 
-<!-- ============ MAIN APP ============ -->
 <div id="app" class="screen">
   <header>
     <h1 id="header-title">Today</h1>
     <button onclick="refresh()" title="Refresh">↻</button>
     <button onclick="lock()" title="Lock">🔒</button>
   </header>
-
   <main id="view"></main>
-
   <button id="fab" onclick="openCreateMenu()" aria-label="Create">+</button>
-
   <nav id="tabs">
-    <button data-view="today" class="active" onclick="navigate('today')">
-      <span class="icon">⌂</span><span>Today</span>
-    </button>
-    <button data-view="projects" onclick="navigate('projects')">
-      <span class="icon">▦</span><span>Projects</span>
-    </button>
-    <button data-view="tasks" onclick="navigate('tasks')">
-      <span class="icon">▣</span><span>Tasks</span>
-    </button>
-    <button data-view="settings" onclick="navigate('settings')">
-      <span class="icon">⚙</span><span>Settings</span>
-    </button>
+    <button data-view="today" class="active" onclick="navigate('today')"><span class="icon">⌂</span><span>Today</span></button>
+    <button data-view="projects" onclick="navigate('projects')"><span class="icon">▦</span><span>Projects</span></button>
+    <button data-view="tasks" onclick="navigate('tasks')"><span class="icon">▣</span><span>Tasks</span></button>
+    <button data-view="notes" onclick="navigate('notes')"><span class="icon">≡</span><span>Notes</span></button>
+    <button data-view="settings" onclick="navigate('settings')"><span class="icon">⚙</span><span>Settings</span></button>
   </nav>
 </div>
 
-<!-- Sheet -->
 <div id="sheet-overlay" onclick="closeSheet()"></div>
 <div id="sheet">
   <div class="grabber"></div>
@@ -410,14 +369,9 @@
 
 <script>
 // ===================================================================
-// CONFIG (localStorage)
+// CONFIG
 // ===================================================================
-const CFG_KEYS = {
-  url: 'sb.api_url',
-  key: 'sb.api_key',
-  pin: 'sb.pin_hash',
-};
-
+const CFG_KEYS = { url: 'sb.api_url', key: 'sb.api_key', pin: 'sb.pin_hash' };
 const cfg = {
   get url() { return localStorage.getItem(CFG_KEYS.url) || ''; },
   set url(v) { localStorage.setItem(CFG_KEYS.url, v); },
@@ -436,7 +390,6 @@ const API = {
     if (!cfg.url || !cfg.key) throw new Error('API not configured');
     const res = await fetch(cfg.url, {
       method: 'POST',
-      // text/plain keeps the request CORS-simple; Apps Script reads e.postData.contents anyway.
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ api_key: cfg.key, action, payload }),
       redirect: 'follow',
@@ -455,11 +408,15 @@ const API = {
   createTask:     (p) => API.call('create_task', p),
   updateTask:     (id, update) => API.call('update_task', { task_id: id, update }),
   deleteTask:     (id, cascade) => API.call('delete_task', { task_id: id, cascade }),
+  listNotes:      (f) => API.call('list_notes', f || {}),
+  createNote:     (p) => API.call('create_note', p),
+  updateNote:     (id, update) => API.call('update_note', { note_id: id, update }),
+  deleteNote:     (id) => API.call('delete_note', { note_id: id }),
   getTodayView:   () => API.call('get_today_view'),
 };
 
 // ===================================================================
-// PIN HASHING
+// HELPERS
 // ===================================================================
 async function hashPin(pin) {
   const buf = new TextEncoder().encode(pin);
@@ -467,17 +424,70 @@ async function hashPin(pin) {
   return Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
+function escapeHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  })[c]);
+}
+
+function isTruthyVal(v) {
+  return v === true || v === 'TRUE' || v === 'true' || v === 1 || v === '1';
+}
+
+function fmtDate(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (isNaN(d)) return '';
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const dayDiff = Math.round((d - today) / 86400000);
+  if (dayDiff < 0) return d.toLocaleDateString();
+  if (dayDiff === 0) return 'today';
+  if (dayDiff === 1) return 'tomorrow';
+  if (dayDiff < 7) return d.toLocaleDateString(undefined, { weekday: 'short' });
+  return d.toLocaleDateString();
+}
+
+function fmtDateTime(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (isNaN(d)) return '';
+  return d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+
+function isoToDateTimeLocal(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  const pad = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function isOverdue(iso) {
+  if (!iso) return false;
+  const d = new Date(iso);
+  if (isNaN(d)) return false;
+  const now = new Date();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return d < startOfToday;
+}
+
+function categoryEmoji(name) {
+  const c = state.data.categories.find(x => x.name === name);
+  return c && c.emoji ? c.emoji : '·';
+}
+
+function projectName(id) {
+  const p = state.data.projects.find(x => x.project_id === id);
+  return p ? p.name : '(no project)';
+}
+
 // ===================================================================
 // STATE
 // ===================================================================
 const state = {
   view: 'today',
-  data: {
-    categories: [],
-    projects: [],
-    tasks: [],
-    today: [],
-  },
+  data: { categories: [], projects: [], tasks: [], notes: [], today: [] },
   loaded: false,
 };
 
@@ -529,27 +539,20 @@ async function completeSetup() {
   const key = document.getElementById('setup-key').value.trim();
   const pin1 = document.getElementById('setup-pin').value;
   const pin2 = document.getElementById('setup-pin2').value;
-
   if (!url || !key) return toast('Fill in URL and key.', 'error');
   if (!/^\d{4,6}$/.test(pin1)) return toast('PIN must be 4–6 digits.', 'error');
   if (pin1 !== pin2) return toast('PINs do not match.', 'error');
-
-  cfg.url = url;
-  cfg.key = key;
-  cfg.pin = await hashPin(pin1);
-
+  cfg.url = url; cfg.key = key; cfg.pin = await hashPin(pin1);
   toast('Setup complete', 'success');
   await boot();
 }
 
 // ===================================================================
-// LOCK FLOW (PIN keypad)
+// LOCK FLOW
 // ===================================================================
 let pinBuffer = '';
-
 function renderLockDots() {
   const wrap = document.getElementById('lock-dots');
-  // Use 6 dots regardless of pin length so layout is stable
   wrap.innerHTML = '';
   for (let i = 0; i < 6; i++) {
     const dot = document.createElement('div');
@@ -557,26 +560,18 @@ function renderLockDots() {
     wrap.appendChild(dot);
   }
 }
-
 function flashError() {
   document.querySelectorAll('.pin-dot').forEach(d => d.classList.add('error'));
-  setTimeout(() => {
-    pinBuffer = '';
-    renderLockDots();
-  }, 400);
+  setTimeout(() => { pinBuffer = ''; renderLockDots(); }, 400);
 }
-
 function buildKeypad() {
   const kp = document.getElementById('keypad');
   kp.innerHTML = '';
-  const layout = ['1','2','3','4','5','6','7','8','9','','0','⌫'];
-  layout.forEach(label => {
+  ['1','2','3','4','5','6','7','8','9','','0','⌫'].forEach(label => {
     const btn = document.createElement('button');
-    if (label === '') {
-      btn.style.visibility = 'hidden';
-    } else if (label === '⌫') {
-      btn.className = 'action';
-      btn.textContent = '⌫';
+    if (label === '') btn.style.visibility = 'hidden';
+    else if (label === '⌫') {
+      btn.className = 'action'; btn.textContent = '⌫';
       btn.onclick = () => { pinBuffer = pinBuffer.slice(0, -1); renderLockDots(); };
     } else {
       btn.textContent = label;
@@ -585,38 +580,26 @@ function buildKeypad() {
     kp.appendChild(btn);
   });
 }
-
 async function onPinDigit(d) {
   if (pinBuffer.length >= 6) return;
   pinBuffer += d;
   renderLockDots();
   if (pinBuffer.length >= 4) {
     const hash = await hashPin(pinBuffer);
-    if (hash === cfg.pin) {
-      pinBuffer = '';
-      await enterApp();
-    } else if (pinBuffer.length === 6) {
-      flashError();
-    }
+    if (hash === cfg.pin) { pinBuffer = ''; await enterApp(); }
+    else if (pinBuffer.length === 6) flashError();
   }
 }
-
-function lock() {
-  pinBuffer = '';
-  renderLockDots();
-  showScreen('lock');
-}
-
+function lock() { pinBuffer = ''; renderLockDots(); showScreen('lock'); }
 function forgotPin() {
   if (!confirm('Forgot PIN means clearing your local config (URL, key, PIN hash). Server data is untouched. Continue?')) return;
-  cfg.clear();
-  location.reload();
+  cfg.clear(); location.reload();
 }
 
 // ===================================================================
 // AUTO-LOCK
 // ===================================================================
-const AUTO_LOCK_MS = 5 * 60 * 1000; // 5 minutes
+const AUTO_LOCK_MS = 5 * 60 * 1000;
 let autoLockTimer = null;
 function bumpAutoLock() {
   if (autoLockTimer) clearTimeout(autoLockTimer);
@@ -628,38 +611,33 @@ function bumpAutoLock() {
   })
 );
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && document.getElementById('app').classList.contains('active')) {
-    // Lock immediately on backgrounding for safety
-    lock();
-  }
+  if (document.hidden && document.getElementById('app').classList.contains('active')) lock();
 });
 
 // ===================================================================
-// ENTER APP
+// ENTER APP / REFRESH
 // ===================================================================
 async function enterApp() {
   showScreen('app');
   bumpAutoLock();
-  if (!state.loaded) {
-    await refresh();
-    state.loaded = true;
-  } else {
-    renderView();
-  }
+  if (!state.loaded) { await refresh(); state.loaded = true; }
+  else renderView();
 }
 
 async function refresh() {
   setView(`<div class="loading-full"><span class="spinner"></span> &nbsp;Loading…</div>`);
   try {
-    const [cats, projs, tasks, today] = await Promise.all([
+    const [cats, projs, tasks, notes, today] = await Promise.all([
       API.listCategories(),
       API.listProjects(),
       API.listTasks(),
+      API.listNotes(),
       API.getTodayView(),
     ]);
     state.data.categories = cats;
     state.data.projects = projs;
     state.data.tasks = tasks;
+    state.data.notes = notes;
     state.data.today = today;
     renderView();
   } catch (e) {
@@ -678,65 +656,26 @@ function navigate(view) {
   renderView();
 }
 
-function setView(html) {
-  document.getElementById('view').innerHTML = html;
-}
+function setView(html) { document.getElementById('view').innerHTML = html; }
 
 function renderView() {
-  const titles = { today: 'Today', projects: 'Projects', tasks: 'Tasks', settings: 'Settings' };
+  const titles = { today: 'Today', projects: 'Projects', tasks: 'Tasks', notes: 'Notes', settings: 'Settings' };
   document.getElementById('header-title').textContent = titles[state.view] || '';
   document.getElementById('fab').style.display = state.view === 'settings' ? 'none' : 'flex';
   switch (state.view) {
     case 'today':    return renderToday();
     case 'projects': return renderProjects();
     case 'tasks':    return renderTasks();
+    case 'notes':    return renderNotes();
     case 'settings': return renderSettings();
   }
 }
 
 // ===================================================================
-// VIEWS — rendering
+// VIEWS
 // ===================================================================
-function escapeHtml(s) {
-  return String(s ?? '').replace(/[&<>"']/g, c => ({
-    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-  })[c]);
-}
 
-function fmtDate(iso) {
-  if (!iso) return '';
-  const d = new Date(iso);
-  if (isNaN(d)) return '';
-  const now = new Date();
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const dayDiff = Math.round((d - today) / 86400000);
-  if (dayDiff < 0) return d.toLocaleDateString();
-  if (dayDiff === 0) return 'today';
-  if (dayDiff === 1) return 'tomorrow';
-  if (dayDiff < 7) return d.toLocaleDateString(undefined, { weekday: 'short' });
-  return d.toLocaleDateString();
-}
-
-function isOverdue(iso) {
-  if (!iso) return false;
-  const d = new Date(iso);
-  if (isNaN(d)) return false;
-  const now = new Date();
-  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  return d < startOfToday;
-}
-
-function categoryEmoji(name) {
-  const c = state.data.categories.find(x => x.name === name);
-  return c && c.emoji ? c.emoji : '·';
-}
-
-function projectName(id) {
-  const p = state.data.projects.find(x => x.project_id === id);
-  return p ? p.name : '(no project)';
-}
-
-// ----- TODAY VIEW -----
+// ----- TODAY -----
 function renderToday() {
   const today = state.data.today || [];
   const totalTasks = today.reduce((s, c) => s + c.tasks.length, 0);
@@ -766,22 +705,11 @@ function renderToday() {
     if (cat.tasks.length + cat.issues.length + cat.notes.length === 0) return;
     html += `<div class="category-block">`;
     html += `<div class="category-header"><span class="emoji">${categoryEmoji(cat.category)}</span><span>${escapeHtml(cat.category)}</span><span class="count">${cat.tasks.length + cat.issues.length + cat.notes.length}</span></div>`;
-
-    if (cat.tasks.length) {
-      html += `<div class="item-group-label">Tasks</div>`;
-      cat.tasks.forEach(t => html += renderTaskItem(t));
-    }
-    if (cat.issues.length) {
-      html += `<div class="item-group-label">Issues</div>`;
-      cat.issues.forEach(i => html += renderIssueItem(i));
-    }
-    if (cat.notes.length) {
-      html += `<div class="item-group-label">Recent notes</div>`;
-      cat.notes.forEach(n => html += renderNoteItem(n));
-    }
+    if (cat.tasks.length)  { html += `<div class="item-group-label">Tasks</div>`;        cat.tasks.forEach(t => html += renderTaskItem(t)); }
+    if (cat.issues.length) { html += `<div class="item-group-label">Issues</div>`;       cat.issues.forEach(i => html += renderIssueItem(i)); }
+    if (cat.notes.length)  { html += `<div class="item-group-label">Recent notes</div>`; cat.notes.forEach(n => html += renderNoteItem(n)); }
     html += `</div>`;
   });
-
   setView(html);
 }
 
@@ -792,13 +720,13 @@ function renderTaskItem(t, asSubtask) {
   const titleClass = t.status === 'done' ? 'done' : '';
   const prClass = t.priority === 'high' ? 'priority-high' : '';
   const due = t.due_at ? `<span class="due ${overdue ? 'overdue' : ''}">${fmtDate(t.due_at)}</span>` : '';
-  const auto = t.auto_completed === true || t.auto_completed === 'TRUE' ? '<span class="badge auto">auto</span>' : '';
+  const auto = isTruthyVal(t.auto_completed) ? '<span class="badge auto">auto</span>' : '';
   const proj = t.project_name ? `<span>${escapeHtml(t.project_name)}</span>` : '';
   return `
     <div class="item ${asSubtask ? 'subtask' : ''}" onclick="openTaskActions('${t.task_id}')">
       <div class="check ${checkClass}">${checkContent}</div>
       <div class="body">
-        <div class="title ${titleClass} ${prClass}">${escapeHtml(t.title)}</div>
+        <div class="title ${titleClass} ${prClass}" dir="auto">${escapeHtml(t.title)}</div>
         <div class="meta">${proj}${due}${auto}</div>
       </div>
     </div>
@@ -810,7 +738,7 @@ function renderIssueItem(i) {
     <div class="item">
       <div class="check" style="background: var(--danger); border-color: var(--danger);">!</div>
       <div class="body">
-        <div class="title">${escapeHtml(i.title)}</div>
+        <div class="title" dir="auto">${escapeHtml(i.title)}</div>
         <div class="meta">
           ${i.project_name ? `<span>${escapeHtml(i.project_name)}</span>` : ''}
           <span class="badge severity-${escapeHtml(i.severity)}">${escapeHtml(i.severity)}</span>
@@ -821,18 +749,23 @@ function renderIssueItem(i) {
 }
 
 function renderNoteItem(n) {
+  const meeting = isTruthyVal(n.is_meeting);
   return `
-    <div class="item">
+    <div class="item" onclick="openNoteDetail('${n.note_id}')">
       <div class="check" style="background: transparent; border-style: dashed;">${n.type === 'handwritten' ? '✎' : '≡'}</div>
       <div class="body">
-        <div class="title">${escapeHtml(n.title)}</div>
-        <div class="meta">${n.project_name ? `<span>${escapeHtml(n.project_name)}</span>` : ''}<span>${fmtDate(n.updated_at || n.created_at)}</span></div>
+        <div class="title" dir="auto">${escapeHtml(n.title)}</div>
+        <div class="meta">
+          ${n.project_name ? `<span>${escapeHtml(n.project_name)}</span>` : ''}
+          ${meeting ? `<span class="badge meeting">📅 ${fmtDateTime(n.meeting_at)}</span>` : ''}
+          <span>${fmtDate(n.updated_at || n.created_at)}</span>
+        </div>
       </div>
     </div>
   `;
 }
 
-// ----- PROJECTS VIEW -----
+// ----- PROJECTS -----
 function renderProjects() {
   const projs = state.data.projects;
   if (projs.length === 0) {
@@ -845,12 +778,8 @@ function renderProjects() {
       </div>
     `);
   }
-  // Group by category
   const byCat = {};
-  projs.forEach(p => {
-    if (!byCat[p.category]) byCat[p.category] = [];
-    byCat[p.category].push(p);
-  });
+  projs.forEach(p => { if (!byCat[p.category]) byCat[p.category] = []; byCat[p.category].push(p); });
   let html = '';
   state.data.categories.forEach(cat => {
     const list = byCat[cat.name];
@@ -859,15 +788,17 @@ function renderProjects() {
     html += `<div class="category-header"><span class="emoji">${cat.emoji || '·'}</span><span>${escapeHtml(cat.name)}</span><span class="count">${list.length}</span></div>`;
     list.forEach(p => {
       const taskCount = state.data.tasks.filter(t => t.project_id === p.project_id && !t.parent_task_id).length;
+      const noteCount = state.data.notes.filter(n => n.project_id === p.project_id).length;
       html += `
         <div class="project-card">
           <div class="row">
-            <div class="name">${escapeHtml(p.name)}</div>
+            <div class="name" dir="auto">${escapeHtml(p.name)}</div>
             ${p.status === 'archived' ? '<span class="cat-pill">archived</span>' : ''}
           </div>
-          ${p.description ? `<div class="desc">${escapeHtml(p.description)}</div>` : ''}
+          ${p.description ? `<div class="desc" dir="auto">${escapeHtml(p.description)}</div>` : ''}
           <div class="stats-row">
             <span>${taskCount} task${taskCount === 1 ? '' : 's'}</span>
+            <span>${noteCount} note${noteCount === 1 ? '' : 's'}</span>
           </div>
         </div>
       `;
@@ -877,7 +808,7 @@ function renderProjects() {
   setView(html);
 }
 
-// ----- TASKS VIEW (with subtask indentation) -----
+// ----- TASKS -----
 function renderTasks() {
   const all = state.data.tasks;
   if (all.length === 0) {
@@ -889,14 +820,12 @@ function renderTasks() {
       </div>
     `);
   }
-  // Show open tasks first, then done/cancelled. Group parents with their subtasks.
   const tops = all.filter(t => !t.parent_task_id);
   const subsByParent = {};
   all.filter(t => t.parent_task_id).forEach(s => {
     if (!subsByParent[s.parent_task_id]) subsByParent[s.parent_task_id] = [];
     subsByParent[s.parent_task_id].push(s);
   });
-
   const open = tops.filter(t => t.status !== 'done' && t.status !== 'cancelled');
   const closed = tops.filter(t => t.status === 'done' || t.status === 'cancelled');
 
@@ -906,7 +835,7 @@ function renderTasks() {
     let h = renderTaskItem(enriched, false);
     const subs = subsByParent[t.task_id] || [];
     subs.forEach(s => {
-      const sEnriched = Object.assign({}, s, { project_name: '' }); // hide project — same as parent
+      const sEnriched = Object.assign({}, s, { project_name: '' });
       h += renderTaskItem(sEnriched, true);
     });
     return h;
@@ -924,21 +853,76 @@ function renderTasks() {
   setView(html);
 }
 
-// ----- SETTINGS VIEW -----
+// ----- NOTES -----
+function renderNotes() {
+  const notes = state.data.notes || [];
+  if (notes.length === 0) {
+    return setView(`
+      <div class="empty-state">
+        <div class="big">≡</div>
+        <h3>No notes yet</h3>
+        <p>Tap + to create your first one.</p>
+      </div>
+    `);
+  }
+
+  // Group by project, sorted by category order
+  const byProject = {};
+  notes.forEach(n => {
+    if (!byProject[n.project_id]) byProject[n.project_id] = [];
+    byProject[n.project_id].push(n);
+  });
+  Object.values(byProject).forEach(arr =>
+    arr.sort((a, b) => new Date(b.updated_at || b.created_at) - new Date(a.updated_at || a.created_at))
+  );
+
+  // Render in category → project order so the page reads consistently
+  let html = '';
+  state.data.categories.forEach(cat => {
+    const projsInCat = state.data.projects.filter(p => p.category === cat.name);
+    projsInCat.forEach(p => {
+      const list = byProject[p.project_id];
+      if (!list || list.length === 0) return;
+      html += `<div class="category-block">`;
+      html += `<div class="category-header"><span class="emoji">${cat.emoji || '·'}</span><span>${escapeHtml(p.name)}</span><span class="count">${list.length}</span></div>`;
+      list.forEach(n => {
+        const meeting = isTruthyVal(n.is_meeting);
+        const preview = (n.body || '').replace(/\s+/g, ' ').slice(0, 80);
+        html += `
+          <div class="item" onclick="openNoteDetail('${n.note_id}')">
+            <div class="check" style="background: transparent; border-style: dashed;">${n.type === 'handwritten' ? '✎' : '≡'}</div>
+            <div class="body">
+              <div class="title" dir="auto">${escapeHtml(n.title)}</div>
+              ${preview ? `<div class="preview" dir="auto">${escapeHtml(preview)}</div>` : ''}
+              <div class="meta">
+                ${meeting ? `<span class="badge meeting">📅 ${fmtDateTime(n.meeting_at)}</span>` : ''}
+                ${n.tags ? `<span dir="auto">${escapeHtml(n.tags)}</span>` : ''}
+                <span>${fmtDate(n.updated_at || n.created_at)}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+      html += `</div>`;
+    });
+  });
+  setView(html);
+}
+
+// ----- SETTINGS -----
 function renderSettings() {
-  const html = `
+  setView(`
     <div class="menu-list">
       <button onclick="openChangePin()"><span class="icon">🔑</span><span>Change PIN</span></button>
       <button onclick="openReconfigure()"><span class="icon">🔧</span><span>Update API URL or key</span></button>
       <button onclick="openAbout()"><span class="icon">ⓘ</span><span>About</span></button>
       <button onclick="logoutEverything()" style="color: var(--danger); border-color: var(--danger);"><span class="icon">⏻</span><span>Clear local data</span></button>
     </div>
-  `;
-  setView(html);
+  `);
 }
 
 // ===================================================================
-// SHEET (modal from bottom)
+// SHEET
 // ===================================================================
 function openSheet(html) {
   document.getElementById('sheet-content').innerHTML = html;
@@ -959,10 +943,12 @@ function openCreateMenu() {
     <div class="menu-list">
       <button onclick="openCreateProject()"><span class="icon">▦</span><span>New project</span></button>
       <button onclick="openCreateTask()"><span class="icon">▣</span><span>New task</span></button>
+      <button onclick="openCreateNote()"><span class="icon">≡</span><span>New note</span></button>
     </div>
   `);
 }
 
+// --- Project ---
 function openCreateProject() {
   closeSheet();
   setTimeout(() => {
@@ -973,16 +959,16 @@ function openCreateProject() {
       <div class="field">
         <label>Category</label>
         <select id="cp-cat">
-          ${cats.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.emoji + ' ' + c.name)}</option>`).join('')}
+          ${cats.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml((c.emoji ? c.emoji + ' ' : '') + c.name)}</option>`).join('')}
         </select>
       </div>
       <div class="field">
         <label>Name</label>
-        <input id="cp-name" placeholder="e.g. Q3 Payroll Review" autofocus>
+        <input id="cp-name" dir="auto" placeholder="e.g. Q3 Payroll Review" autofocus>
       </div>
       <div class="field">
         <label>Description (optional)</label>
-        <textarea id="cp-desc" rows="3"></textarea>
+        <textarea id="cp-desc" dir="auto" rows="3"></textarea>
       </div>
       <div class="btn-row">
         <button class="btn ghost" onclick="closeSheet()">Cancel</button>
@@ -1011,6 +997,7 @@ async function submitCreateProject() {
   }
 }
 
+// --- Task ---
 function openCreateTask(prefilledParentId) {
   closeSheet();
   setTimeout(() => {
@@ -1025,21 +1012,19 @@ function openCreateTask(prefilledParentId) {
         </div>
       `);
     }
-    // Top-level tasks (potential parents)
-    const tops = state.data.tasks.filter(t => !t.parent_task_id);
     const parent = prefilledParentId ? state.data.tasks.find(t => t.task_id === prefilledParentId) : null;
 
     openSheet(`
       <h2>${parent ? 'New subtask' : 'New task'}</h2>
-      ${parent ? `<p style="color: var(--muted); font-size: 13px; margin: -8px 0 16px;">Under: ${escapeHtml(parent.title)}</p>` : ''}
+      ${parent ? `<p style="color: var(--muted); font-size: 13px; margin: -8px 0 16px;" dir="auto">Under: ${escapeHtml(parent.title)}</p>` : ''}
       <div class="field">
         <label>Title</label>
-        <input id="ct-title" autofocus>
+        <input id="ct-title" dir="auto" autofocus>
       </div>
       ${!parent ? `
       <div class="field">
         <label>Project</label>
-        <select id="ct-project">
+        <select id="ct-project" onchange="updateParentOptions()">
           ${projs.map(p => `<option value="${p.project_id}">${escapeHtml(p.name)}</option>`).join('')}
         </select>
       </div>
@@ -1047,8 +1032,8 @@ function openCreateTask(prefilledParentId) {
         <label>Parent task (optional — makes this a subtask)</label>
         <select id="ct-parent">
           <option value="">— none (top-level) —</option>
-          ${tops.map(t => `<option value="${t.task_id}">${escapeHtml(t.title)}</option>`).join('')}
         </select>
+        <div class="help" id="ct-parent-help"></div>
       </div>
       ` : `<input type="hidden" id="ct-parent" value="${parent.task_id}">`}
       <div class="field">
@@ -1068,7 +1053,35 @@ function openCreateTask(prefilledParentId) {
         <button class="btn primary" id="ct-save" onclick="submitCreateTask()">Create</button>
       </div>
     `);
+    if (!parent) updateParentOptions();
   }, 220);
+}
+
+// Filter the parent dropdown to top-level open tasks of the currently
+// selected project. Called on initial render and whenever project changes.
+function updateParentOptions() {
+  const projEl = document.getElementById('ct-project');
+  const parentEl = document.getElementById('ct-parent');
+  const helpEl = document.getElementById('ct-parent-help');
+  if (!projEl || !parentEl) return;
+  const currentProj = projEl.value;
+  const previousParent = parentEl.value;
+  const tops = state.data.tasks.filter(t =>
+    !t.parent_task_id &&
+    t.project_id === currentProj &&
+    t.status !== 'done' &&
+    t.status !== 'cancelled'
+  );
+  parentEl.innerHTML = '<option value="">— none (top-level) —</option>' +
+    tops.map(t => `<option value="${t.task_id}">${escapeHtml(t.title)}</option>`).join('');
+  if (previousParent && tops.some(t => t.task_id === previousParent)) {
+    parentEl.value = previousParent;
+  }
+  if (helpEl) {
+    helpEl.textContent = tops.length === 0
+      ? 'No open top-level tasks in this project yet.'
+      : (tops.length + ' open task' + (tops.length === 1 ? '' : 's') + ' in this project can be the parent.');
+  }
 }
 
 async function submitCreateTask() {
@@ -1097,12 +1110,157 @@ async function submitCreateTask() {
     state.data.tasks.push(task);
     closeSheet();
     toast(parentTaskId ? 'Subtask created' : 'Task created', 'success');
-    // Refresh today view if relevant
     if (state.view === 'today') await refresh();
     else renderView();
   } catch (e) {
     toast(e.message, 'error');
     btn.disabled = false; btn.textContent = 'Create';
+  }
+}
+
+// --- Note ---
+function openCreateNote(prefilledProjectId) {
+  closeSheet();
+  setTimeout(() => {
+    const projs = state.data.projects.filter(p => p.status !== 'archived');
+    if (projs.length === 0) {
+      return openSheet(`
+        <h2>New note</h2>
+        <p style="color: var(--muted); font-size: 14px;">Create a project first — every note belongs to one.</p>
+        <div class="btn-row">
+          <button class="btn ghost" onclick="closeSheet()">Cancel</button>
+          <button class="btn primary" onclick="openCreateProject()">New project</button>
+        </div>
+      `);
+    }
+    renderNoteForm(null, prefilledProjectId);
+  }, 220);
+}
+
+function openEditNote(id) {
+  closeSheet();
+  setTimeout(() => {
+    const n = state.data.notes.find(x => x.note_id === id);
+    if (!n) return toast('Note not found', 'error');
+    renderNoteForm(n);
+  }, 220);
+}
+
+function renderNoteForm(existingNote, prefilledProjectId) {
+  const projs = state.data.projects.filter(p => p.status !== 'archived');
+  const isEdit = !!existingNote;
+  const n = existingNote || {};
+  const isMeeting = isTruthyVal(n.is_meeting);
+  const meetingLocal = isoToDateTimeLocal(n.meeting_at);
+
+  openSheet(`
+    <h2>${isEdit ? 'Edit note' : 'New note'}</h2>
+    <div class="field">
+      <label>Project</label>
+      <select id="cn-project" ${isEdit ? 'disabled' : ''}>
+        ${projs.map(p => {
+          const sel = (isEdit ? n.project_id === p.project_id : prefilledProjectId === p.project_id) ? 'selected' : '';
+          return `<option value="${p.project_id}" ${sel}>${escapeHtml(p.name)}</option>`;
+        }).join('')}
+      </select>
+    </div>
+    <div class="field">
+      <label>Title</label>
+      <input id="cn-title" dir="auto" value="${escapeHtml(n.title || '')}" ${!isEdit ? 'autofocus' : ''}>
+    </div>
+    <div class="field">
+      <label>Body</label>
+      <textarea id="cn-body" rows="8" dir="auto">${escapeHtml(n.body || '')}</textarea>
+    </div>
+    <div class="field">
+      <label>Tags (comma-separated, optional)</label>
+      <input id="cn-tags" dir="auto" value="${escapeHtml(n.tags || '')}">
+    </div>
+    <div class="field">
+      <label class="checkbox-label">
+        <input type="checkbox" id="cn-meeting" ${isMeeting ? 'checked' : ''} onchange="document.getElementById('cn-meeting-row').style.display = this.checked ? 'block' : 'none';">
+        <span>This is a meeting (creates a calendar event)</span>
+      </label>
+    </div>
+    <div class="field" id="cn-meeting-row" style="display: ${isMeeting ? 'block' : 'none'};">
+      <label>Meeting time</label>
+      <input id="cn-meeting-at" type="datetime-local" value="${meetingLocal}">
+    </div>
+    <div class="btn-row">
+      <button class="btn ghost" onclick="closeSheet()">Cancel</button>
+      <button class="btn primary" id="cn-save" onclick="submitNoteForm('${isEdit ? n.note_id : ''}')">${isEdit ? 'Save' : 'Create'}</button>
+    </div>
+  `);
+}
+
+async function submitNoteForm(noteId) {
+  const project_id = document.getElementById('cn-project').value;
+  const title = document.getElementById('cn-title').value.trim();
+  const body = document.getElementById('cn-body').value;
+  const tags = document.getElementById('cn-tags').value.trim();
+  const is_meeting = document.getElementById('cn-meeting').checked;
+  const meetingLocal = document.getElementById('cn-meeting-at').value;
+
+  if (!title) return toast('Title is required', 'error');
+  if (is_meeting && !meetingLocal) return toast('Meeting time is required when meeting flag is on', 'error');
+
+  const meeting_at = meetingLocal ? new Date(meetingLocal).toISOString() : '';
+  const payload = { title, body, tags, is_meeting, meeting_at };
+
+  const btn = document.getElementById('cn-save');
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>';
+  try {
+    let result;
+    if (noteId) {
+      result = await API.updateNote(noteId, payload);
+      const idx = state.data.notes.findIndex(x => x.note_id === noteId);
+      if (idx >= 0) state.data.notes[idx] = result;
+      toast('Note updated', 'success');
+    } else {
+      payload.project_id = project_id;
+      payload.type = 'text';
+      result = await API.createNote(payload);
+      state.data.notes.push(result);
+      toast('Note created', 'success');
+    }
+    closeSheet();
+    if (state.view === 'notes' || state.view === 'today') await refresh();
+    else renderView();
+  } catch (e) {
+    toast(e.message, 'error');
+    btn.disabled = false; btn.textContent = noteId ? 'Save' : 'Create';
+  }
+}
+
+function openNoteDetail(id) {
+  const n = state.data.notes.find(x => x.note_id === id);
+  if (!n) return;
+  const proj = state.data.projects.find(p => p.project_id === n.project_id);
+  const meeting = isTruthyVal(n.is_meeting);
+  openSheet(`
+    <h2 dir="auto">${escapeHtml(n.title)}</h2>
+    <p style="color: var(--muted); font-size: 13px; margin: -8px 0 16px;">
+      ${proj ? escapeHtml(proj.name) : ''}${n.tags ? ' · ' + escapeHtml(n.tags) : ''}
+      ${meeting ? `<br>📅 ${fmtDateTime(n.meeting_at)}` : ''}
+    </p>
+    ${n.body ? `<div class="note-body-display" dir="auto">${escapeHtml(n.body)}</div>` : '<p style="color: var(--muted); font-size: 13px;">(empty)</p>'}
+    <div class="btn-row" style="margin-top: 16px;">
+      <button class="btn" onclick="openEditNote('${n.note_id}')">Edit</button>
+      <button class="btn danger" onclick="confirmDeleteNote('${n.note_id}')">Delete</button>
+    </div>
+  `);
+}
+
+async function confirmDeleteNote(id) {
+  if (!confirm('Delete this note? This cannot be undone.')) return;
+  try {
+    await API.deleteNote(id);
+    state.data.notes = state.data.notes.filter(n => n.note_id !== id);
+    closeSheet();
+    toast('Note deleted', 'success');
+    if (state.view === 'notes' || state.view === 'today') await refresh();
+  } catch (e) {
+    toast(e.message, 'error');
   }
 }
 
@@ -1114,7 +1272,7 @@ function openTaskActions(taskId) {
   if (!t) return;
   const isParent = !t.parent_task_id;
   openSheet(`
-    <h2>${escapeHtml(t.title)}</h2>
+    <h2 dir="auto">${escapeHtml(t.title)}</h2>
     <p style="color: var(--muted); font-size: 13px; margin: -8px 0 16px;">
       ${escapeHtml(projectName(t.project_id))} · ${escapeHtml(t.status)} · ${escapeHtml(t.priority)}
     </p>
@@ -1221,8 +1379,7 @@ async function submitReconfigure() {
   const url = document.getElementById('rc-url').value.trim();
   const key = document.getElementById('rc-key').value.trim();
   if (!url || !key) return toast('URL and key required', 'error');
-  cfg.url = url;
-  cfg.key = key;
+  cfg.url = url; cfg.key = key;
   closeSheet();
   toast('Saved', 'success');
   await refresh();
@@ -1234,8 +1391,9 @@ function openAbout() {
     <p style="color: var(--muted); font-size: 14px; line-height: 1.6;">
       Saleh's Brain — personal PWA for notes, tasks, issues, and projects.<br><br>
       Backend: Apps Script Web App.<br>
-      Data: Google Sheet.<br><br>
-      v0.1 · Setup, Today, Projects, Tasks (with subtasks).
+      Data: Google Sheet.<br>
+      Calendar: dedicated "Saleh's Brain" calendar.<br><br>
+      v0.2 · Setup, Today, Projects, Tasks (subtasks + auto-status), Notes (text + meeting), calendar sync.
     </p>
     <button class="btn" onclick="closeSheet()">Close</button>
   `);
@@ -1243,8 +1401,7 @@ function openAbout() {
 
 function logoutEverything() {
   if (!confirm('This clears your local API URL, key, and PIN hash. Server data is untouched. Continue?')) return;
-  cfg.clear();
-  location.reload();
+  cfg.clear(); location.reload();
 }
 
 // ===================================================================
@@ -1264,9 +1421,7 @@ function toast(msg, kind) {
 // ===================================================================
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js').catch(err => {
-      console.warn('SW registration failed:', err);
-    });
+    navigator.serviceWorker.register('sw.js').catch(err => console.warn('SW registration failed:', err));
   });
 }
 
@@ -1277,11 +1432,8 @@ buildKeypad();
 renderLockDots();
 
 async function boot() {
-  if (!cfg.url || !cfg.key || !cfg.pin) {
-    showScreen('setup');
-  } else {
-    lock();
-  }
+  if (!cfg.url || !cfg.key || !cfg.pin) showScreen('setup');
+  else lock();
 }
 boot();
 </script>
