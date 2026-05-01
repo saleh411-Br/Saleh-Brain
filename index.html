@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#1a1a1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Saleh's Brain</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root {
+    --bg: #1a1a1a;
+    --panel: #2a2a2a;
+    --elev: #2f2f2f;
+    --border: #3a3a3a;
+    --text: #e5e5e5;
+    --muted: #888;
+    --dim: #666;
+    --accent: #6ea8ff;
+    --success: #4ade80;
+    --warning: #fbbf24;
+    --danger: #f87171;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overscroll-behavior-y: none;
+  }
+  body { user-select: none; -webkit-user-select: none; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  input, textarea, select {
+    user-select: text; -webkit-user-select: text;
+  }
+
+  .screen { display: none; min-height: 100vh; min-height: 100dvh; flex-direction: column; }
+  .screen.active { display: flex; }
+
+  /* ============ SETUP & LOCK SCREENS ============ */
+  .auth-wrap {
+    flex: 1; display: flex; flex-direction: column;
+    justify-content: center; padding: 32px 24px;
+    max-width: 480px; width: 100%; margin: 0 auto;
+  }
+  .auth-wrap h1 { font-size: 28px; margin: 0 0 8px; font-weight: 600; }
+  .auth-wrap .sub { color: var(--muted); font-size: 14px; margin: 0 0 32px; }
+  .field { margin-bottom: 16px; }
+  .field label {
+    display: block; font-size: 12px; color: var(--muted);
+    margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  .field input, .field textarea, .field select {
+    width: 100%; padding: 12px 14px;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 10px; font-size: 15px;
+  }
+  .field input:focus, .field textarea:focus, .field select:focus {
+    outline: none; border-color: var(--accent);
+  }
+  .field .help { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  .btn {
+    padding: 12px 18px; background: var(--panel);
+    border: 1px solid var(--border); border-radius: 10px;
+    color: var(--text); font-size: 15px; font-weight: 500;
+    width: 100%; transition: transform 0.05s;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn.primary { background: var(--accent); color: #000; border-color: var(--accent); }
+  .btn.danger { background: transparent; color: var(--danger); border-color: var(--danger); }
+  .btn.ghost { background: transparent; }
+  .btn-row { display: flex; gap: 8px; }
+  .btn-row .btn { flex: 1; }
+
+  .test-result {
+    margin-top: 8px; padding: 10px 12px;
+    border-radius: 8px; font-size: 13px;
+    display: none;
+  }
+  .test-result.ok { display: block; background: rgba(74, 222, 128, 0.15); color: var(--success); }
+  .test-result.err { display: block; background: rgba(248, 113, 113, 0.15); color: var(--danger); }
+
+  .pin-display {
+    display: flex; gap: 12px; justify-content: center;
+    margin: 32px 0;
+  }
+  .pin-dot {
+    width: 16px; height: 16px; border-radius: 50%;
+    border: 2px solid var(--border); transition: all 0.1s;
+  }
+  .pin-dot.filled { background: var(--accent); border-color: var(--accent); }
+  .pin-dot.error { border-color: var(--danger); animation: shake 0.3s; }
+  @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+
+  .keypad {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 12px; max-width: 320px; margin: 0 auto;
+  }
+  .keypad button {
+    aspect-ratio: 1; background: var(--panel);
+    border: 1px solid var(--border); border-radius: 50%;
+    font-size: 24px; font-weight: 500;
+  }
+  .keypad button:active { background: var(--elev); }
+  .keypad button.action { background: transparent; border: none; font-size: 14px; color: var(--muted); }
+
+  /* ============ APP HEADER & TABS ============ */
+  #app header {
+    display: flex; align-items: center; gap: 8px;
+    padding: 14px 16px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 10;
+    padding-top: max(14px, env(safe-area-inset-top));
+  }
+  #app header h1 { font-size: 18px; margin: 0; flex: 1; font-weight: 600; }
+  #app header button {
+    background: transparent; border: none;
+    width: 36px; height: 36px; border-radius: 8px;
+    font-size: 18px; color: var(--muted);
+  }
+  #app header button:active { background: var(--panel); }
+
+  main {
+    flex: 1; overflow-y: auto;
+    padding: 16px 16px 100px;
+  }
+
+  #tabs {
+    position: sticky; bottom: 0;
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    background: var(--panel); border-top: 1px solid var(--border);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  #tabs button {
+    padding: 10px 4px;
+    background: transparent; border: none;
+    color: var(--muted);
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    font-size: 11px;
+  }
+  #tabs button .icon { font-size: 20px; }
+  #tabs button.active { color: var(--accent); }
+
+  #fab {
+    position: fixed; bottom: 76px; right: 16px;
+    width: 56px; height: 56px; border-radius: 50%;
+    background: var(--accent); color: #000;
+    border: none; font-size: 28px; font-weight: 300;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    z-index: 5;
+    margin-bottom: env(safe-area-inset-bottom);
+  }
+  #fab:active { transform: scale(0.95); }
+
+  /* ============ VIEWS / CONTENT ============ */
+  .view-title { font-size: 24px; font-weight: 600; margin: 0 0 4px; }
+  .view-subtitle { color: var(--muted); font-size: 13px; margin: 0 0 20px; }
+
+  .stats {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .stat {
+    background: var(--panel); padding: 10px 14px;
+    border-radius: 10px; font-size: 13px;
+    color: var(--muted);
+  }
+  .stat .num { color: var(--text); font-weight: 600; font-size: 16px; }
+
+  .category-block { margin-bottom: 28px; }
+  .category-header {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 14px; font-weight: 500;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .category-header .emoji { font-size: 18px; }
+  .category-header .count { color: var(--muted); font-size: 12px; margin-left: auto; }
+
+  .item-group-label {
+    font-size: 11px; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.05em;
+    margin: 16px 0 8px;
+  }
+
+  .item {
+    background: var(--panel); padding: 12px 14px;
+    border-radius: 10px; margin-bottom: 8px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .item:active { background: var(--elev); }
+  .item.subtask { margin-left: 24px; background: var(--elev); }
+  .item .check {
+    width: 20px; height: 20px; border-radius: 50%;
+    border: 2px solid var(--border); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+  }
+  .item .check.done { background: var(--success); border-color: var(--success); color: #000; }
+  .item .check.cancelled { background: var(--dim); border-color: var(--dim); color: #000; }
+  .item .body { flex: 1; min-width: 0; }
+  .item .title {
+    font-size: 14px; line-height: 1.3;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .item .title.done { color: var(--muted); text-decoration: line-through; }
+  .item .meta {
+    display: flex; gap: 8px; align-items: center;
+    font-size: 11px; color: var(--muted); margin-top: 4px;
+  }
+  .item .due { color: var(--warning); }
+  .item .due.overdue { color: var(--danger); }
+  .item .priority-high::before { content: "!"; color: var(--danger); font-weight: 700; margin-right: 6px; }
+  .item .badge {
+    font-size: 10px; padding: 2px 6px; border-radius: 4px;
+    background: var(--bg); color: var(--muted);
+  }
+  .item .badge.severity-high { background: rgba(251, 191, 36, 0.2); color: var(--warning); }
+  .item .badge.severity-critical { background: rgba(248, 113, 113, 0.2); color: var(--danger); }
+  .item .badge.auto { background: rgba(74, 222, 128, 0.15); color: var(--success); }
+
+  .project-card {
+    background: var(--panel); padding: 14px;
+    border-radius: 10px; margin-bottom: 10px;
+  }
+  .project-card .row {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .project-card .name { font-weight: 500; flex: 1; }
+  .project-card .cat-pill {
+    font-size: 11px; padding: 3px 8px; border-radius: 999px;
+    background: var(--bg); color: var(--muted);
+  }
+  .project-card .desc { color: var(--muted); font-size: 13px; margin-top: 6px; line-height: 1.4; }
+  .project-card .stats-row {
+    margin-top: 8px; display: flex; gap: 12px;
+    font-size: 12px; color: var(--muted);
+  }
+
+  .empty-state {
+    text-align: center; padding: 48px 24px;
+    color: var(--muted);
+  }
+  .empty-state .big { font-size: 48px; margin-bottom: 12px; opacity: 0.5; }
+  .empty-state h3 { margin: 0 0 6px; color: var(--text); }
+  .empty-state p { margin: 0 0 20px; font-size: 14px; }
+
+  /* ============ SHEET (modal from bottom) ============ */
+  #sheet-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 100; display: none;
+    backdrop-filter: blur(2px);
+  }
+  #sheet-overlay.show { display: block; }
+  #sheet {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--bg); border-top-left-radius: 16px; border-top-right-radius: 16px;
+    border-top: 1px solid var(--border);
+    z-index: 101; padding: 0 20px 24px;
+    max-height: 90vh; overflow-y: auto;
+    transform: translateY(100%); transition: transform 0.2s;
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
+  }
+  #sheet.show { transform: translateY(0); }
+  #sheet .grabber {
+    width: 36px; height: 4px; background: var(--border);
+    border-radius: 2px; margin: 10px auto 14px;
+  }
+  #sheet h2 { margin: 0 0 16px; font-size: 18px; }
+
+  /* ============ TOAST ============ */
+  #toast {
+    position: fixed; top: 16px; left: 50%;
+    transform: translateX(-50%) translateY(-200%);
+    background: var(--panel); color: var(--text);
+    padding: 10px 16px; border-radius: 10px;
+    border: 1px solid var(--border);
+    z-index: 200; transition: transform 0.2s;
+    font-size: 14px;
+    max-width: 90vw;
+  }
+  #toast.show { transform: translateX(-50%) translateY(env(safe-area-inset-top, 0)); }
+  #toast.error { border-color: var(--danger); color: var(--danger); }
+  #toast.success { border-color: var(--success); color: var(--success); }
+
+  /* ============ LOADING ============ */
+  .spinner {
+    display: inline-block; width: 16px; height: 16px;
+    border: 2px solid var(--border); border-top-color: var(--accent);
+    border-radius: 50%; animation: spin 0.8s linear infinite;
+    vertical-align: middle;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-full {
+    display: flex; align-items: center; justify-content: center;
+    padding: 48px; color: var(--muted);
+  }
+
+  .menu-list { display: flex; flex-direction: column; gap: 4px; }
+  .menu-list button {
+    text-align: left; padding: 14px 16px;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 10px; color: var(--text); font-size: 15px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .menu-list button:active { background: var(--elev); }
+  .menu-list button .icon { font-size: 20px; }
+</style>
+</head>
+<body>
+
+<!-- ============ SETUP SCREEN ============ -->
+<div id="setup" class="screen">
+  <div class="auth-wrap">
+    <h1>Saleh's Brain</h1>
+    <p class="sub">First-time setup. Configure your backend and PIN.</p>
+
+    <div class="field">
+      <label>API URL</label>
+      <input id="setup-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" autocapitalize="off">
+      <div class="help">Web App URL from your Apps Script deployment.</div>
+    </div>
+
+    <div class="field">
+      <label>API Key</label>
+      <input id="setup-key" type="password" placeholder="paste your API_KEY" autocomplete="off">
+      <div class="help">From Script Properties.</div>
+    </div>
+
+    <button class="btn ghost" onclick="testConnection()">Test connection</button>
+    <div id="setup-test" class="test-result"></div>
+
+    <div style="height: 24px;"></div>
+
+    <div class="field">
+      <label>Set PIN (4–6 digits)</label>
+      <input id="setup-pin" type="password" inputmode="numeric" maxlength="6" pattern="[0-9]*">
+    </div>
+
+    <div class="field">
+      <label>Confirm PIN</label>
+      <input id="setup-pin2" type="password" inputmode="numeric" maxlength="6" pattern="[0-9]*">
+    </div>
+
+    <button class="btn primary" onclick="completeSetup()">Save & continue</button>
+  </div>
+</div>
+
+<!-- ============ LOCK SCREEN ============ -->
+<div id="lock" class="screen">
+  <div class="auth-wrap">
+    <h1 style="text-align: center;">Saleh's Brain</h1>
+    <p class="sub" style="text-align: center;">Enter your PIN</p>
+
+    <div id="lock-dots" class="pin-display"></div>
+
+    <div class="keypad" id="keypad"></div>
+
+    <div style="margin-top: 32px; text-align: center;">
+      <button class="btn ghost" style="width: auto; padding: 8px 16px; font-size: 13px; color: var(--muted);" onclick="forgotPin()">Forgot PIN?</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MAIN APP ============ -->
+<div id="app" class="screen">
+  <header>
+    <h1 id="header-title">Today</h1>
+    <button onclick="refresh()" title="Refresh">↻</button>
+    <button onclick="lock()" title="Lock">🔒</button>
+  </header>
+
+  <main id="view"></main>
+
+  <button id="fab" onclick="openCreateMenu()" aria-label="Create">+</button>
+
+  <nav id="tabs">
+    <button data-view="today" class="active" onclick="navigate('today')">
+      <span class="icon">⌂</span><span>Today</span>
+    </button>
+    <button data-view="projects" onclick="navigate('projects')">
+      <span class="icon">▦</span><span>Projects</span>
+    </button>
+    <button data-view="tasks" onclick="navigate('tasks')">
+      <span class="icon">▣</span><span>Tasks</span>
+    </button>
+    <button data-view="settings" onclick="navigate('settings')">
+      <span class="icon">⚙</span><span>Settings</span>
+    </button>
+  </nav>
+</div>
+
+<!-- Sheet -->
+<div id="sheet-overlay" onclick="closeSheet()"></div>
+<div id="sheet">
+  <div class="grabber"></div>
+  <div id="sheet-content"></div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ===================================================================
+// CONFIG (localStorage)
+// ===================================================================
+const CFG_KEYS = {
+  url: 'sb.api_url',
+  key: 'sb.api_key',
+  pin: 'sb.pin_hash',
+};
+
+const cfg = {
+  get url() { return localStorage.getItem(CFG_KEYS.url) || ''; },
+  set url(v) { localStorage.setItem(CFG_KEYS.url, v); },
+  get key() { return localStorage.getItem(CFG_KEYS.key) || ''; },
+  set key(v) { localStorage.setItem(CFG_KEYS.key, v); },
+  get pin() { return localStorage.getItem(CFG_KEYS.pin) || ''; },
+  set pin(v) { localStorage.setItem(CFG_KEYS.pin, v); },
+  clear() { Object.values(CFG_KEYS).forEach(k => localStorage.removeItem(k)); },
+};
+
+// ===================================================================
+// API CLIENT
+// ===================================================================
+const API = {
+  async call(action, payload = {}) {
+    if (!cfg.url || !cfg.key) throw new Error('API not configured');
+    const res = await fetch(cfg.url, {
+      method: 'POST',
+      // text/plain keeps the request CORS-simple; Apps Script reads e.postData.contents anyway.
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ api_key: cfg.key, action, payload }),
+      redirect: 'follow',
+    });
+    let data;
+    try { data = await res.json(); }
+    catch (e) { throw new Error('Bad response from server (not JSON)'); }
+    if (!data.ok) throw new Error(data.error || 'Server error');
+    return data.data;
+  },
+  ping:           () => API.call('ping'),
+  listCategories: () => API.call('list_categories'),
+  listProjects:   (f) => API.call('list_projects', f || {}),
+  createProject:  (p) => API.call('create_project', p),
+  listTasks:      (f) => API.call('list_tasks', f || {}),
+  createTask:     (p) => API.call('create_task', p),
+  updateTask:     (id, update) => API.call('update_task', { task_id: id, update }),
+  deleteTask:     (id, cascade) => API.call('delete_task', { task_id: id, cascade }),
+  getTodayView:   () => API.call('get_today_view'),
+};
+
+// ===================================================================
+// PIN HASHING
+// ===================================================================
+async function hashPin(pin) {
+  const buf = new TextEncoder().encode(pin);
+  const hashBuf = await crypto.subtle.digest('SHA-256', buf);
+  return Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+// ===================================================================
+// STATE
+// ===================================================================
+const state = {
+  view: 'today',
+  data: {
+    categories: [],
+    projects: [],
+    tasks: [],
+    today: [],
+  },
+  loaded: false,
+};
+
+// ===================================================================
+// SCREEN ROUTING
+// ===================================================================
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(name).classList.add('active');
+}
+
+// ===================================================================
+// SETUP FLOW
+// ===================================================================
+async function testConnection() {
+  const url = document.getElementById('setup-url').value.trim();
+  const key = document.getElementById('setup-key').value.trim();
+  const out = document.getElementById('setup-test');
+  if (!url || !key) {
+    out.className = 'test-result err';
+    out.textContent = 'Fill in URL and key first.';
+    return;
+  }
+  out.className = 'test-result';
+  out.style.display = 'block';
+  out.textContent = 'Testing…';
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ api_key: key, action: 'ping' }),
+    });
+    const data = await res.json();
+    if (data.ok) {
+      out.className = 'test-result ok';
+      out.textContent = '✓ Connected. Backend version ' + data.data.version + '.';
+    } else {
+      out.className = 'test-result err';
+      out.textContent = '✗ ' + (data.error || 'Server returned an error');
+    }
+  } catch (e) {
+    out.className = 'test-result err';
+    out.textContent = '✗ ' + e.message;
+  }
+}
+
+async function completeSetup() {
+  const url = document.getElementById('setup-url').value.trim();
+  const key = document.getElementById('setup-key').value.trim();
+  const pin1 = document.getElementById('setup-pin').value;
+  const pin2 = document.getElementById('setup-pin2').value;
+
+  if (!url || !key) return toast('Fill in URL and key.', 'error');
+  if (!/^\d{4,6}$/.test(pin1)) return toast('PIN must be 4–6 digits.', 'error');
+  if (pin1 !== pin2) return toast('PINs do not match.', 'error');
+
+  cfg.url = url;
+  cfg.key = key;
+  cfg.pin = await hashPin(pin1);
+
+  toast('Setup complete', 'success');
+  await boot();
+}
+
+// ===================================================================
+// LOCK FLOW (PIN keypad)
+// ===================================================================
+let pinBuffer = '';
+
+function renderLockDots() {
+  const wrap = document.getElementById('lock-dots');
+  // Use 6 dots regardless of pin length so layout is stable
+  wrap.innerHTML = '';
+  for (let i = 0; i < 6; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'pin-dot' + (i < pinBuffer.length ? ' filled' : '');
+    wrap.appendChild(dot);
+  }
+}
+
+function flashError() {
+  document.querySelectorAll('.pin-dot').forEach(d => d.classList.add('error'));
+  setTimeout(() => {
+    pinBuffer = '';
+    renderLockDots();
+  }, 400);
+}
+
+function buildKeypad() {
+  const kp = document.getElementById('keypad');
+  kp.innerHTML = '';
+  const layout = ['1','2','3','4','5','6','7','8','9','','0','⌫'];
+  layout.forEach(label => {
+    const btn = document.createElement('button');
+    if (label === '') {
+      btn.style.visibility = 'hidden';
+    } else if (label === '⌫') {
+      btn.className = 'action';
+      btn.textContent = '⌫';
+      btn.onclick = () => { pinBuffer = pinBuffer.slice(0, -1); renderLockDots(); };
+    } else {
+      btn.textContent = label;
+      btn.onclick = () => onPinDigit(label);
+    }
+    kp.appendChild(btn);
+  });
+}
+
+async function onPinDigit(d) {
+  if (pinBuffer.length >= 6) return;
+  pinBuffer += d;
+  renderLockDots();
+  if (pinBuffer.length >= 4) {
+    const hash = await hashPin(pinBuffer);
+    if (hash === cfg.pin) {
+      pinBuffer = '';
+      await enterApp();
+    } else if (pinBuffer.length === 6) {
+      flashError();
+    }
+  }
+}
+
+function lock() {
+  pinBuffer = '';
+  renderLockDots();
+  showScreen('lock');
+}
+
+function forgotPin() {
+  if (!confirm('Forgot PIN means clearing your local config (URL, key, PIN hash). Server data is untouched. Continue?')) return;
+  cfg.clear();
+  location.reload();
+}
+
+// ===================================================================
+// AUTO-LOCK
+// ===================================================================
+const AUTO_LOCK_MS = 5 * 60 * 1000; // 5 minutes
+let autoLockTimer = null;
+function bumpAutoLock() {
+  if (autoLockTimer) clearTimeout(autoLockTimer);
+  autoLockTimer = setTimeout(() => lock(), AUTO_LOCK_MS);
+}
+['pointerdown', 'keydown'].forEach(evt =>
+  document.addEventListener(evt, () => {
+    if (document.getElementById('app').classList.contains('active')) bumpAutoLock();
+  })
+);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && document.getElementById('app').classList.contains('active')) {
+    // Lock immediately on backgrounding for safety
+    lock();
+  }
+});
+
+// ===================================================================
+// ENTER APP
+// ===================================================================
+async function enterApp() {
+  showScreen('app');
+  bumpAutoLock();
+  if (!state.loaded) {
+    await refresh();
+    state.loaded = true;
+  } else {
+    renderView();
+  }
+}
+
+async function refresh() {
+  setView(`<div class="loading-full"><span class="spinner"></span> &nbsp;Loading…</div>`);
+  try {
+    const [cats, projs, tasks, today] = await Promise.all([
+      API.listCategories(),
+      API.listProjects(),
+      API.listTasks(),
+      API.getTodayView(),
+    ]);
+    state.data.categories = cats;
+    state.data.projects = projs;
+    state.data.tasks = tasks;
+    state.data.today = today;
+    renderView();
+  } catch (e) {
+    setView(`<div class="empty-state"><div class="big">⚠</div><h3>Couldn't load</h3><p>${escapeHtml(e.message)}</p><button class="btn" onclick="refresh()" style="max-width: 200px; margin: 0 auto;">Try again</button></div>`);
+  }
+}
+
+// ===================================================================
+// VIEW ROUTING
+// ===================================================================
+function navigate(view) {
+  state.view = view;
+  document.querySelectorAll('#tabs button').forEach(b => {
+    b.classList.toggle('active', b.dataset.view === view);
+  });
+  renderView();
+}
+
+function setView(html) {
+  document.getElementById('view').innerHTML = html;
+}
+
+function renderView() {
+  const titles = { today: 'Today', projects: 'Projects', tasks: 'Tasks', settings: 'Settings' };
+  document.getElementById('header-title').textContent = titles[state.view] || '';
+  document.getElementById('fab').style.display = state.view === 'settings' ? 'none' : 'flex';
+  switch (state.view) {
+    case 'today':    return renderToday();
+    case 'projects': return renderProjects();
+    case 'tasks':    return renderTasks();
+    case 'settings': return renderSettings();
+  }
+}
+
+// ===================================================================
+// VIEWS — rendering
+// ===================================================================
+function escapeHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  })[c]);
+}
+
+function fmtDate(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (isNaN(d)) return '';
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const dayDiff = Math.round((d - today) / 86400000);
+  if (dayDiff < 0) return d.toLocaleDateString();
+  if (dayDiff === 0) return 'today';
+  if (dayDiff === 1) return 'tomorrow';
+  if (dayDiff < 7) return d.toLocaleDateString(undefined, { weekday: 'short' });
+  return d.toLocaleDateString();
+}
+
+function isOverdue(iso) {
+  if (!iso) return false;
+  const d = new Date(iso);
+  if (isNaN(d)) return false;
+  const now = new Date();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return d < startOfToday;
+}
+
+function categoryEmoji(name) {
+  const c = state.data.categories.find(x => x.name === name);
+  return c && c.emoji ? c.emoji : '·';
+}
+
+function projectName(id) {
+  const p = state.data.projects.find(x => x.project_id === id);
+  return p ? p.name : '(no project)';
+}
+
+// ----- TODAY VIEW -----
+function renderToday() {
+  const today = state.data.today || [];
+  const totalTasks = today.reduce((s, c) => s + c.tasks.length, 0);
+  const totalIssues = today.reduce((s, c) => s + c.issues.length, 0);
+  const totalNotes = today.reduce((s, c) => s + c.notes.length, 0);
+  const dateStr = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+
+  if (totalTasks + totalIssues + totalNotes === 0) {
+    return setView(`
+      <p class="view-subtitle">${dateStr}</p>
+      <div class="empty-state">
+        <div class="big">✓</div>
+        <h3>Nothing pressing today</h3>
+        <p>No overdue tasks, no recent notes, no high-severity issues.</p>
+      </div>
+    `);
+  }
+
+  let html = `<p class="view-subtitle">${dateStr}</p>`;
+  html += `<div class="stats">`;
+  if (totalTasks)  html += `<div class="stat"><span class="num">${totalTasks}</span> ${totalTasks === 1 ? 'task' : 'tasks'}</div>`;
+  if (totalIssues) html += `<div class="stat"><span class="num">${totalIssues}</span> ${totalIssues === 1 ? 'issue' : 'issues'}</div>`;
+  if (totalNotes)  html += `<div class="stat"><span class="num">${totalNotes}</span> recent ${totalNotes === 1 ? 'note' : 'notes'}</div>`;
+  html += `</div>`;
+
+  today.forEach(cat => {
+    if (cat.tasks.length + cat.issues.length + cat.notes.length === 0) return;
+    html += `<div class="category-block">`;
+    html += `<div class="category-header"><span class="emoji">${categoryEmoji(cat.category)}</span><span>${escapeHtml(cat.category)}</span><span class="count">${cat.tasks.length + cat.issues.length + cat.notes.length}</span></div>`;
+
+    if (cat.tasks.length) {
+      html += `<div class="item-group-label">Tasks</div>`;
+      cat.tasks.forEach(t => html += renderTaskItem(t));
+    }
+    if (cat.issues.length) {
+      html += `<div class="item-group-label">Issues</div>`;
+      cat.issues.forEach(i => html += renderIssueItem(i));
+    }
+    if (cat.notes.length) {
+      html += `<div class="item-group-label">Recent notes</div>`;
+      cat.notes.forEach(n => html += renderNoteItem(n));
+    }
+    html += `</div>`;
+  });
+
+  setView(html);
+}
+
+function renderTaskItem(t, asSubtask) {
+  const overdue = t.due_at && isOverdue(t.due_at) && t.status !== 'done' && t.status !== 'cancelled';
+  const checkClass = t.status === 'done' ? 'done' : (t.status === 'cancelled' ? 'cancelled' : '');
+  const checkContent = t.status === 'done' ? '✓' : (t.status === 'cancelled' ? '×' : '');
+  const titleClass = t.status === 'done' ? 'done' : '';
+  const prClass = t.priority === 'high' ? 'priority-high' : '';
+  const due = t.due_at ? `<span class="due ${overdue ? 'overdue' : ''}">${fmtDate(t.due_at)}</span>` : '';
+  const auto = t.auto_completed === true || t.auto_completed === 'TRUE' ? '<span class="badge auto">auto</span>' : '';
+  const proj = t.project_name ? `<span>${escapeHtml(t.project_name)}</span>` : '';
+  return `
+    <div class="item ${asSubtask ? 'subtask' : ''}" onclick="openTaskActions('${t.task_id}')">
+      <div class="check ${checkClass}">${checkContent}</div>
+      <div class="body">
+        <div class="title ${titleClass} ${prClass}">${escapeHtml(t.title)}</div>
+        <div class="meta">${proj}${due}${auto}</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderIssueItem(i) {
+  return `
+    <div class="item">
+      <div class="check" style="background: var(--danger); border-color: var(--danger);">!</div>
+      <div class="body">
+        <div class="title">${escapeHtml(i.title)}</div>
+        <div class="meta">
+          ${i.project_name ? `<span>${escapeHtml(i.project_name)}</span>` : ''}
+          <span class="badge severity-${escapeHtml(i.severity)}">${escapeHtml(i.severity)}</span>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderNoteItem(n) {
+  return `
+    <div class="item">
+      <div class="check" style="background: transparent; border-style: dashed;">${n.type === 'handwritten' ? '✎' : '≡'}</div>
+      <div class="body">
+        <div class="title">${escapeHtml(n.title)}</div>
+        <div class="meta">${n.project_name ? `<span>${escapeHtml(n.project_name)}</span>` : ''}<span>${fmtDate(n.updated_at || n.created_at)}</span></div>
+      </div>
+    </div>
+  `;
+}
+
+// ----- PROJECTS VIEW -----
+function renderProjects() {
+  const projs = state.data.projects;
+  if (projs.length === 0) {
+    return setView(`
+      <div class="empty-state">
+        <div class="big">▦</div>
+        <h3>No projects yet</h3>
+        <p>Create a project to start adding tasks and notes.</p>
+        <button class="btn primary" style="max-width: 220px; margin: 0 auto;" onclick="openCreateProject()">Create your first project</button>
+      </div>
+    `);
+  }
+  // Group by category
+  const byCat = {};
+  projs.forEach(p => {
+    if (!byCat[p.category]) byCat[p.category] = [];
+    byCat[p.category].push(p);
+  });
+  let html = '';
+  state.data.categories.forEach(cat => {
+    const list = byCat[cat.name];
+    if (!list || list.length === 0) return;
+    html += `<div class="category-block">`;
+    html += `<div class="category-header"><span class="emoji">${cat.emoji || '·'}</span><span>${escapeHtml(cat.name)}</span><span class="count">${list.length}</span></div>`;
+    list.forEach(p => {
+      const taskCount = state.data.tasks.filter(t => t.project_id === p.project_id && !t.parent_task_id).length;
+      html += `
+        <div class="project-card">
+          <div class="row">
+            <div class="name">${escapeHtml(p.name)}</div>
+            ${p.status === 'archived' ? '<span class="cat-pill">archived</span>' : ''}
+          </div>
+          ${p.description ? `<div class="desc">${escapeHtml(p.description)}</div>` : ''}
+          <div class="stats-row">
+            <span>${taskCount} task${taskCount === 1 ? '' : 's'}</span>
+          </div>
+        </div>
+      `;
+    });
+    html += `</div>`;
+  });
+  setView(html);
+}
+
+// ----- TASKS VIEW (with subtask indentation) -----
+function renderTasks() {
+  const all = state.data.tasks;
+  if (all.length === 0) {
+    return setView(`
+      <div class="empty-state">
+        <div class="big">▣</div>
+        <h3>No tasks yet</h3>
+        <p>Tap + to create your first one.</p>
+      </div>
+    `);
+  }
+  // Show open tasks first, then done/cancelled. Group parents with their subtasks.
+  const tops = all.filter(t => !t.parent_task_id);
+  const subsByParent = {};
+  all.filter(t => t.parent_task_id).forEach(s => {
+    if (!subsByParent[s.parent_task_id]) subsByParent[s.parent_task_id] = [];
+    subsByParent[s.parent_task_id].push(s);
+  });
+
+  const open = tops.filter(t => t.status !== 'done' && t.status !== 'cancelled');
+  const closed = tops.filter(t => t.status === 'done' || t.status === 'cancelled');
+
+  function renderTopWithSubs(t) {
+    const proj = state.data.projects.find(p => p.project_id === t.project_id);
+    const enriched = Object.assign({}, t, { project_name: proj ? proj.name : '' });
+    let h = renderTaskItem(enriched, false);
+    const subs = subsByParent[t.task_id] || [];
+    subs.forEach(s => {
+      const sEnriched = Object.assign({}, s, { project_name: '' }); // hide project — same as parent
+      h += renderTaskItem(sEnriched, true);
+    });
+    return h;
+  }
+
+  let html = '';
+  if (open.length) {
+    html += `<div class="item-group-label">Open</div>`;
+    open.forEach(t => html += renderTopWithSubs(t));
+  }
+  if (closed.length) {
+    html += `<div class="item-group-label" style="margin-top: 24px;">Done & cancelled</div>`;
+    closed.forEach(t => html += renderTopWithSubs(t));
+  }
+  setView(html);
+}
+
+// ----- SETTINGS VIEW -----
+function renderSettings() {
+  const html = `
+    <div class="menu-list">
+      <button onclick="openChangePin()"><span class="icon">🔑</span><span>Change PIN</span></button>
+      <button onclick="openReconfigure()"><span class="icon">🔧</span><span>Update API URL or key</span></button>
+      <button onclick="openAbout()"><span class="icon">ⓘ</span><span>About</span></button>
+      <button onclick="logoutEverything()" style="color: var(--danger); border-color: var(--danger);"><span class="icon">⏻</span><span>Clear local data</span></button>
+    </div>
+  `;
+  setView(html);
+}
+
+// ===================================================================
+// SHEET (modal from bottom)
+// ===================================================================
+function openSheet(html) {
+  document.getElementById('sheet-content').innerHTML = html;
+  document.getElementById('sheet-overlay').classList.add('show');
+  document.getElementById('sheet').classList.add('show');
+}
+function closeSheet() {
+  document.getElementById('sheet-overlay').classList.remove('show');
+  document.getElementById('sheet').classList.remove('show');
+}
+
+// ===================================================================
+// CREATE FLOWS
+// ===================================================================
+function openCreateMenu() {
+  openSheet(`
+    <h2>Create</h2>
+    <div class="menu-list">
+      <button onclick="openCreateProject()"><span class="icon">▦</span><span>New project</span></button>
+      <button onclick="openCreateTask()"><span class="icon">▣</span><span>New task</span></button>
+    </div>
+  `);
+}
+
+function openCreateProject() {
+  closeSheet();
+  setTimeout(() => {
+    const cats = state.data.categories;
+    if (cats.length === 0) return toast('No categories. Run setupAll on the backend.', 'error');
+    openSheet(`
+      <h2>New project</h2>
+      <div class="field">
+        <label>Category</label>
+        <select id="cp-cat">
+          ${cats.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.emoji + ' ' + c.name)}</option>`).join('')}
+        </select>
+      </div>
+      <div class="field">
+        <label>Name</label>
+        <input id="cp-name" placeholder="e.g. Q3 Payroll Review" autofocus>
+      </div>
+      <div class="field">
+        <label>Description (optional)</label>
+        <textarea id="cp-desc" rows="3"></textarea>
+      </div>
+      <div class="btn-row">
+        <button class="btn ghost" onclick="closeSheet()">Cancel</button>
+        <button class="btn primary" id="cp-save" onclick="submitCreateProject()">Create</button>
+      </div>
+    `);
+  }, 220);
+}
+
+async function submitCreateProject() {
+  const category = document.getElementById('cp-cat').value;
+  const name = document.getElementById('cp-name').value.trim();
+  const description = document.getElementById('cp-desc').value.trim();
+  if (!name) return toast('Name is required', 'error');
+  const btn = document.getElementById('cp-save');
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>';
+  try {
+    const proj = await API.createProject({ category, name, description });
+    state.data.projects.push(proj);
+    closeSheet();
+    toast('Project created', 'success');
+    if (state.view === 'projects') renderView();
+  } catch (e) {
+    toast(e.message, 'error');
+    btn.disabled = false; btn.textContent = 'Create';
+  }
+}
+
+function openCreateTask(prefilledParentId) {
+  closeSheet();
+  setTimeout(() => {
+    const projs = state.data.projects.filter(p => p.status !== 'archived');
+    if (projs.length === 0) {
+      return openSheet(`
+        <h2>New task</h2>
+        <p style="color: var(--muted); font-size: 14px;">Create a project first — every task belongs to one.</p>
+        <div class="btn-row">
+          <button class="btn ghost" onclick="closeSheet()">Cancel</button>
+          <button class="btn primary" onclick="openCreateProject()">New project</button>
+        </div>
+      `);
+    }
+    // Top-level tasks (potential parents)
+    const tops = state.data.tasks.filter(t => !t.parent_task_id);
+    const parent = prefilledParentId ? state.data.tasks.find(t => t.task_id === prefilledParentId) : null;
+
+    openSheet(`
+      <h2>${parent ? 'New subtask' : 'New task'}</h2>
+      ${parent ? `<p style="color: var(--muted); font-size: 13px; margin: -8px 0 16px;">Under: ${escapeHtml(parent.title)}</p>` : ''}
+      <div class="field">
+        <label>Title</label>
+        <input id="ct-title" autofocus>
+      </div>
+      ${!parent ? `
+      <div class="field">
+        <label>Project</label>
+        <select id="ct-project">
+          ${projs.map(p => `<option value="${p.project_id}">${escapeHtml(p.name)}</option>`).join('')}
+        </select>
+      </div>
+      <div class="field">
+        <label>Parent task (optional — makes this a subtask)</label>
+        <select id="ct-parent">
+          <option value="">— none (top-level) —</option>
+          ${tops.map(t => `<option value="${t.task_id}">${escapeHtml(t.title)}</option>`).join('')}
+        </select>
+      </div>
+      ` : `<input type="hidden" id="ct-parent" value="${parent.task_id}">`}
+      <div class="field">
+        <label>Priority</label>
+        <select id="ct-priority">
+          <option value="low">low</option>
+          <option value="normal" selected>normal</option>
+          <option value="high">high</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Due (optional)</label>
+        <input id="ct-due" type="datetime-local">
+      </div>
+      <div class="btn-row">
+        <button class="btn ghost" onclick="closeSheet()">Cancel</button>
+        <button class="btn primary" id="ct-save" onclick="submitCreateTask()">Create</button>
+      </div>
+    `);
+  }, 220);
+}
+
+async function submitCreateTask() {
+  const title = document.getElementById('ct-title').value.trim();
+  const parentEl = document.getElementById('ct-parent');
+  const parentTaskId = parentEl ? parentEl.value : '';
+  const priority = document.getElementById('ct-priority').value;
+  const dueLocal = document.getElementById('ct-due').value;
+  const projEl = document.getElementById('ct-project');
+
+  if (!title) return toast('Title is required', 'error');
+
+  const payload = { title, priority };
+  if (parentTaskId) {
+    payload.parent_task_id = parentTaskId;
+  } else {
+    if (!projEl) return toast('Pick a project', 'error');
+    payload.project_id = projEl.value;
+  }
+  if (dueLocal) payload.due_at = new Date(dueLocal).toISOString();
+
+  const btn = document.getElementById('ct-save');
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>';
+  try {
+    const task = await API.createTask(payload);
+    state.data.tasks.push(task);
+    closeSheet();
+    toast(parentTaskId ? 'Subtask created' : 'Task created', 'success');
+    // Refresh today view if relevant
+    if (state.view === 'today') await refresh();
+    else renderView();
+  } catch (e) {
+    toast(e.message, 'error');
+    btn.disabled = false; btn.textContent = 'Create';
+  }
+}
+
+// ===================================================================
+// TASK ACTIONS
+// ===================================================================
+function openTaskActions(taskId) {
+  const t = state.data.tasks.find(x => x.task_id === taskId);
+  if (!t) return;
+  const isParent = !t.parent_task_id;
+  openSheet(`
+    <h2>${escapeHtml(t.title)}</h2>
+    <p style="color: var(--muted); font-size: 13px; margin: -8px 0 16px;">
+      ${escapeHtml(projectName(t.project_id))} · ${escapeHtml(t.status)} · ${escapeHtml(t.priority)}
+    </p>
+    <div class="menu-list">
+      ${t.status !== 'done' ? `<button onclick="quickStatus('${t.task_id}', 'done')"><span class="icon">✓</span><span>Mark done</span></button>` : ''}
+      ${t.status !== 'in_progress' && t.status !== 'done' ? `<button onclick="quickStatus('${t.task_id}', 'in_progress')"><span class="icon">▸</span><span>Mark in progress</span></button>` : ''}
+      ${t.status === 'done' ? `<button onclick="quickStatus('${t.task_id}', 'pending')"><span class="icon">↺</span><span>Reopen</span></button>` : ''}
+      ${t.status !== 'cancelled' ? `<button onclick="quickStatus('${t.task_id}', 'cancelled')"><span class="icon">×</span><span>Cancel task</span></button>` : ''}
+      ${isParent ? `<button onclick="openCreateTask('${t.task_id}')"><span class="icon">+</span><span>Add subtask</span></button>` : ''}
+      <button onclick="confirmDeleteTask('${t.task_id}')" style="color: var(--danger); border-color: var(--danger);"><span class="icon">🗑</span><span>Delete</span></button>
+    </div>
+  `);
+}
+
+async function quickStatus(id, status) {
+  try {
+    await API.updateTask(id, { status });
+    closeSheet();
+    toast('Updated', 'success');
+    await refresh();
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+}
+
+async function confirmDeleteTask(id) {
+  const t = state.data.tasks.find(x => x.task_id === id);
+  if (!t) return;
+  const subs = state.data.tasks.filter(x => x.parent_task_id === id);
+  let cascade;
+  if (subs.length > 0) {
+    const ans = prompt(`This task has ${subs.length} subtask(s).\nType "delete all" to delete them too,\nor "detach" to keep them as standalone tasks,\nor blank to cancel.`);
+    if (!ans) return;
+    if (ans === 'delete all') cascade = true;
+    else if (ans === 'detach') cascade = false;
+    else return toast('Cancelled', 'error');
+  } else if (!confirm('Delete this task?')) return;
+  try {
+    await API.deleteTask(id, cascade);
+    closeSheet();
+    toast('Deleted', 'success');
+    await refresh();
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+}
+
+// ===================================================================
+// SETTINGS ACTIONS
+// ===================================================================
+function openChangePin() {
+  openSheet(`
+    <h2>Change PIN</h2>
+    <div class="field">
+      <label>Current PIN</label>
+      <input id="pc-old" type="password" inputmode="numeric" maxlength="6" autofocus>
+    </div>
+    <div class="field">
+      <label>New PIN</label>
+      <input id="pc-new" type="password" inputmode="numeric" maxlength="6">
+    </div>
+    <div class="field">
+      <label>Confirm new PIN</label>
+      <input id="pc-new2" type="password" inputmode="numeric" maxlength="6">
+    </div>
+    <div class="btn-row">
+      <button class="btn ghost" onclick="closeSheet()">Cancel</button>
+      <button class="btn primary" onclick="submitChangePin()">Change</button>
+    </div>
+  `);
+}
+
+async function submitChangePin() {
+  const oldPin = document.getElementById('pc-old').value;
+  const newPin = document.getElementById('pc-new').value;
+  const newPin2 = document.getElementById('pc-new2').value;
+  if (await hashPin(oldPin) !== cfg.pin) return toast('Current PIN is wrong', 'error');
+  if (!/^\d{4,6}$/.test(newPin)) return toast('New PIN must be 4–6 digits', 'error');
+  if (newPin !== newPin2) return toast('PINs do not match', 'error');
+  cfg.pin = await hashPin(newPin);
+  closeSheet();
+  toast('PIN changed', 'success');
+}
+
+function openReconfigure() {
+  openSheet(`
+    <h2>API config</h2>
+    <div class="field">
+      <label>API URL</label>
+      <input id="rc-url" value="${escapeHtml(cfg.url)}">
+    </div>
+    <div class="field">
+      <label>API Key</label>
+      <input id="rc-key" type="password" value="${escapeHtml(cfg.key)}">
+    </div>
+    <div class="btn-row">
+      <button class="btn ghost" onclick="closeSheet()">Cancel</button>
+      <button class="btn primary" onclick="submitReconfigure()">Save</button>
+    </div>
+  `);
+}
+
+async function submitReconfigure() {
+  const url = document.getElementById('rc-url').value.trim();
+  const key = document.getElementById('rc-key').value.trim();
+  if (!url || !key) return toast('URL and key required', 'error');
+  cfg.url = url;
+  cfg.key = key;
+  closeSheet();
+  toast('Saved', 'success');
+  await refresh();
+}
+
+function openAbout() {
+  openSheet(`
+    <h2>About</h2>
+    <p style="color: var(--muted); font-size: 14px; line-height: 1.6;">
+      Saleh's Brain — personal PWA for notes, tasks, issues, and projects.<br><br>
+      Backend: Apps Script Web App.<br>
+      Data: Google Sheet.<br><br>
+      v0.1 · Setup, Today, Projects, Tasks (with subtasks).
+    </p>
+    <button class="btn" onclick="closeSheet()">Close</button>
+  `);
+}
+
+function logoutEverything() {
+  if (!confirm('This clears your local API URL, key, and PIN hash. Server data is untouched. Continue?')) return;
+  cfg.clear();
+  location.reload();
+}
+
+// ===================================================================
+// TOAST
+// ===================================================================
+let toastTimer = null;
+function toast(msg, kind) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = (kind || '') + ' show';
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.className = (kind || ''), 2500);
+}
+
+// ===================================================================
+// SERVICE WORKER
+// ===================================================================
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(err => {
+      console.warn('SW registration failed:', err);
+    });
+  });
+}
+
+// ===================================================================
+// BOOT
+// ===================================================================
+buildKeypad();
+renderLockDots();
+
+async function boot() {
+  if (!cfg.url || !cfg.key || !cfg.pin) {
+    showScreen('setup');
+  } else {
+    lock();
+  }
+}
+boot();
+</script>
+</body>
+</html>
